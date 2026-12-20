@@ -69,7 +69,7 @@
   #   # -- Metrics endpoint port
   #   # @default -- 9100
   #   port: 9100
-  #   # -- Comma-separated list of metric collectors to enable
+  #   # -- List of metric collectors to enable
   #   collectors: []
   #   # -- ServiceMonitor scrape interval
   #   # @default -- 1m
@@ -145,10 +145,19 @@
   #     cpu: ~
   #     memory: ~
 
-  # -- Workspace-native WS_* configuration (generated from env.reference.yaml)
+  # -- Workspace-native WS_* configuration (generated from the workspace env reference)
   # Some values (port, root, domains, metrics) are promoted to top-level keys above.
   # @generated:begin
   # config:
+    # ai:
+      # -- Enables the MCP tools that act on the workspace.
+      # Maps to: WS_AI_MCP_ALLOW_WRITE
+      # mcp_allow_write:
+
+      # -- Space-separated list of MCP tools to serve.
+      # Maps to: WS_AI_MCP_TOOLS
+      # mcp_tools: []
+
     # apt:
       # -- List of trusted GPG pairs.
       # Maps to: WS_APT_ADDITIONAL_GPG_KEYS
@@ -167,25 +176,73 @@
       # additional_repos: []
 
       # -- Disables specified APT repositories or all repositories.
-      # Maps to: WS_APT_DISABLE_REPOS
-      # disable_repos: []
+      # Maps to: WS_APT_DISABLED_REPOS
+      # disabled_repos: []
 
-      # -- Forces `apt-get update` before any package action.
+      # -- Disables specified APT install restrictions or all restrictions.
+      # Maps to: WS_APT_DISABLED_RESTRICTIONS
+      # disabled_restrictions: []
+
+      # -- Temporarily lifts all APT install restrictions for `additional_packages`.
+      # Maps to: WS_APT_RESTRICTIONS_OVERRIDE
+      # restrictions_override:
+
+      # -- Runs `apt-get update` when a new container starts, before `WS_APT_ADDITIONAL_PACKAGES` installs.
       # Maps to: WS_APT_UPDATE_CACHE
       # update_cache:
 
     # auth:
-      # -- Disables password-less `sudo`.
-      # Maps to: WS_AUTH_DISABLE_SUDO
-      # disable_sudo:
+      # -- GitHub personal access token for the workspace and `gh`.
+      # Maps to: WS_AUTH_GITHUB_TOKEN
+      # github_token:
 
-      # -- Plaintext password for web login.
+      # -- Web authentication mode, either `password` or `oidc`.
+      # Maps to: WS_AUTH_MODE
+      # mode:
+
+      # -- Emails and `sub:` IDs allowed to sign in with OIDC.
+      # Maps to: WS_AUTH_OIDC_ALLOWED_EMAILS
+      # oidc_allowed_emails: []
+
+      # -- OIDC client ID. Required when `WS_AUTH_MODE=oidc`.
+      # Maps to: WS_AUTH_OIDC_CLIENT_ID
+      # oidc_client_id:
+
+      # -- OIDC client secret. Required when `WS_AUTH_MODE=oidc`.
+      # Maps to: WS_AUTH_OIDC_CLIENT_SECRET
+      # oidc_client_secret:
+
+      # -- Secret that seals the OIDC session cookie.
+      # Maps to: WS_AUTH_OIDC_COOKIE_SECRET
+      # oidc_cookie_secret:
+
+      # -- OIDC issuer URL. Required when `WS_AUTH_MODE=oidc`.
+      # Maps to: WS_AUTH_OIDC_ISSUER
+      # oidc_issuer:
+
+      # -- OIDC callback URLs, one per domain.
+      # Maps to: WS_AUTH_OIDC_REDIRECT_URL
+      # oidc_redirect_url: []
+
+      # -- OAuth scopes requested at login.
+      # Maps to: WS_AUTH_OIDC_SCOPES
+      # oidc_scopes: []
+
+      # -- Password for web login, plaintext or an Argon2 hash.
       # Maps to: WS_AUTH_PASSWORD
       # password:
 
-      # -- Argon2 hash used for web login.
-      # Maps to: WS_AUTH_PASSWORD_HASHED
-      # password_hashed:
+      # -- Longest a password session lasts *(seconds)* from sign-in, however active.
+      # Maps to: WS_AUTH_SESSION_MAX_TTL
+      # session_max_ttl:
+
+      # -- Lifetime *(seconds)* of an authenticated web session.
+      # Maps to: WS_AUTH_SESSION_TTL
+      # session_ttl:
+
+      # -- Disables password-less `sudo`.
+      # Maps to: WS_AUTH_SUDO_DISABLE
+      # sudo_disable:
 
     # ca:
       # -- URLs of additional CA certificates to trust *(HTTPS only)*.
@@ -193,26 +250,80 @@
       # additional_cert_endpoints: []
 
       # -- URLs of additional CA certificates to trust *(HTTP or insecure HTTPS)*.
-      # Maps to: WS_CA_ADDITIONAL_CERT_INSECURE_ENDPOINTS
-      # additional_cert_insecure_endpoints: []
+      # Maps to: WS_CA_ADDITIONAL_INSECURE_CERT_ENDPOINTS
+      # additional_insecure_cert_endpoints: []
+
+    # claude:
+      # -- Hides the Claude Code statusline.
+      # Maps to: WS_CLAUDE_STATUSLINE_HIDE
+      # statusline_hide:
+
+      # -- Hides the context usage bar in the Claude statusline.
+      # Maps to: WS_CLAUDE_STATUSLINE_HIDE_CONTEXT_BAR
+      # statusline_hide_context_bar:
+
+      # -- Hides git branch and status in the Claude statusline.
+      # Maps to: WS_CLAUDE_STATUSLINE_HIDE_GIT
+      # statusline_hide_git:
+
+      # -- Hides lines added/removed in the Claude statusline.
+      # Maps to: WS_CLAUDE_STATUSLINE_HIDE_LINES_CHANGED
+      # statusline_hide_lines_changed:
+
+      # -- Hides the model name in the Claude statusline.
+      # Maps to: WS_CLAUDE_STATUSLINE_HIDE_MODEL
+      # statusline_hide_model:
+
+      # -- Path to the statusline script.
+      # Maps to: WS_CLAUDE_STATUSLINE_SCRIPT
+      # statusline_script:
+
+      # -- Shell used to execute the statusline script.
+      # Maps to: WS_CLAUDE_STATUSLINE_SHELL
+      # statusline_shell:
+
+    # cloudflared:
+      # -- Cloudflare tunnel connector token.
+      # Maps to: WS_CLOUDFLARED_TUNNEL_TOKEN
+      # tunnel_token:
 
     # docker:
+      # -- Extra arguments appended to the in-container `dockerd`.
+      # Maps to: WS_DOCKER_DAEMON_ARGS
+      # daemon_args:
+
+      # -- JSON object written to `/etc/docker/daemon.json` before `dockerd` starts.
+      # Maps to: WS_DOCKER_DAEMON_CONFIG
+      # daemon_config:
+
       # -- Enables Docker inside the container.
-      # Maps to: WS_DOCKER_ENABLE_CLIENT
-      # enable_client:
+      # Maps to: WS_DOCKER_ENABLE
+      # enable:
+
+      # -- Memory kept for the workspace when the container has a memory limit.
+      # Maps to: WS_DOCKER_MEMORY_HEADROOM
+      # memory_headroom:
 
     # editor:
       # -- Installs these Marketplace extension IDs at startup.
-      # Maps to: WS_EDITOR_ADDITIONAL_VS_EXTENSIONS
-      # additional_vs_extensions: []
-
-      # -- Installs `.vsix` file found in this directory.
-      # Maps to: WS_EDITOR_ADDITIONAL_VS_EXTENSIONS_DIR
-      # additional_vs_extensions_dir:
+      # Maps to: WS_EDITOR_ADDITIONAL_EXTENSIONS
+      # additional_extensions: []
 
       # -- Disables the custom font used for code comments.
       # Maps to: WS_EDITOR_COMMENTS_DISABLE_FONT
       # comments_disable_font:
+
+      # -- Disables downloading files from the editor to the browser.
+      # Maps to: WS_EDITOR_FILE_DOWNLOADS_DISABLE
+      # file_downloads_disable:
+
+      # -- Disables uploading files from the browser into the editor.
+      # Maps to: WS_EDITOR_FILE_UPLOADS_DISABLE
+      # file_uploads_disable:
+
+      # -- Overrides the URL the in-IDE sign-out action navigates to.
+      # Maps to: WS_EDITOR_LOGOUT_URL
+      # logout_url:
 
       # -- Editor's scrollbar size.
       # Maps to: WS_EDITOR_SCROLLBAR_SIZE
@@ -222,26 +333,26 @@
       # Maps to: WS_EDITOR_SETTINGS_MERGE
       # settings_merge:
 
-      # -- Path to a JSON file to deep merge into VSCode `settings.json`.
-      # Maps to: WS_EDITOR_SETTINGS_MERGE_FILE
-      # settings_merge_file:
-
       # -- JSON object to completely replace VSCode settings.json.
       # Maps to: WS_EDITOR_SETTINGS_OVERRIDE
       # settings_override:
 
-      # -- Path to a JSON file to completely replace VSCode `settings.json`.
-      # Maps to: WS_EDITOR_SETTINGS_OVERRIDE_FILE
-      # settings_override_file:
+      # -- Space-separated list of trusted domains that bypass link confirmation prompts.
+      # Maps to: WS_EDITOR_TRUSTED_DOMAINS
+      # trusted_domains: []
 
     # features:
-      # -- Installs additional feature at startup.
-      # Maps to: WS_FEATURES_ADDITIONAL_FEATURES
-      # additional_features: []
+      # -- Installs additional features when a new container starts.
+      # Maps to: WS_FEATURES_ADDITIONAL
+      # additional: []
 
       # -- Directory path where additional features are located.
       # Maps to: WS_FEATURES_DIR
       # dir:
+
+      # -- Allow upstream Debian fallback on older-drift detection.
+      # Maps to: WS_FEATURES_STORE_ALLOW_FALLBACK
+      # store_allow_fallback:
 
     # git:
       # -- Clears outputs from Jupyter notebooks during git operations.
@@ -257,42 +368,99 @@
       # credential_cache_timeout:
 
     # helm:
-      # -- Restores the Helm repo cache.
+      # -- Runs `helm repo update` when a new container starts.
       # Maps to: WS_HELM_PRELOAD_CACHE
       # preload_cache:
 
     # logging:
+      # -- Disable console logging.
+      # Maps to: WS_LOGGING_CONSOLE_OUTPUT_DISABLE
+      # console_output_disable:
+
       # -- Base directory for all workspace logs.
       # Maps to: WS_LOGGING_DIR
       # dir:
 
-      # -- Disable console logging.
-      # Maps to: WS_LOGGING_DISABLE_CONSOLE_OUTPUT
-      # disable_console_output:
+    # marketplace:
+      # -- URL of the gallery's extension control manifest *(`controlUrl`)*.
+      # Maps to: WS_MARKETPLACE_CONTROL_URL
+      # control_url:
 
-      # -- Combined log file for `stdout` and `stderr`.
-      # Maps to: WS_LOGGING_MAIN_FILE
-      # main_file:
+      # -- URL template for a single extension's latest metadata *(`extensionUrlTemplate`)*.
+      # Maps to: WS_MARKETPLACE_EXTENSION_URL_TEMPLATE
+      # extension_url_template:
 
-    # secrets:
-      # -- Master encryption key for secrets vault.
-      # Maps to: WS_SECRETS_MASTER_KEY
-      # master_key:
+      # -- Replaces the whole extension gallery with a JSON object *(`extensionsGallery`)*.
+      # Maps to: WS_MARKETPLACE_GALLERY
+      # gallery:
 
-      # -- Path to the secrets vault manifest file.
-      # Maps to: WS_SECRETS_VAULT
-      # vault:
+      # -- URL of the extension details page *(`itemUrl`)*.
+      # Maps to: WS_MARKETPLACE_ITEM_URL
+      # item_url:
+
+      # -- URL template for an extension's web resources *(`resourceUrlTemplate`)*.
+      # Maps to: WS_MARKETPLACE_RESOURCE_URL_TEMPLATE
+      # resource_url_template:
+
+      # -- URL of the gallery API used to search and install extensions *(`serviceUrl`)*.
+      # Maps to: WS_MARKETPLACE_SERVICE_URL
+      # service_url:
+
+    # nodejs:
+      # -- Additional Node.js major versions installed during startup.
+      # Maps to: WS_NODEJS_ADDITIONAL_VERSIONS
+      # additional_versions: []
+
+    # npm:
+      # -- Additional global npm packages installed during startup.
+      # Maps to: WS_NPM_ADDITIONAL_PACKAGES
+      # additional_packages: []
+
+      # -- Runs the install scripts of the packages listed in `WS_NPM_ADDITIONAL_PACKAGES`.
+      # Maps to: WS_NPM_ADDITIONAL_PACKAGES_ALLOW_SCRIPTS
+      # additional_packages_allow_scripts:
+
+    # pip:
+      # -- Additional global Python packages installed during startup.
+      # Maps to: WS_PIP_ADDITIONAL_PACKAGES
+      # additional_packages: []
+
+    # python:
+      # -- Additional Python versions installed during startup.
+      # Maps to: WS_PYTHON_ADDITIONAL_VERSIONS
+      # additional_versions: []
+
+    # seed:
+      # -- Directory projected onto the filesystem at startup.
+      # Maps to: WS_SEED_SOURCE
+      # source:
 
     # server:
-      # -- Path or inline PEM for the server certificate.
+      # -- Address on which the web server listens.
+      # Maps to: WS_SERVER_HOST
+      # host:
+
+      # -- Allows forwarded ports to be shared without sign-in.
+      # Maps to: WS_SERVER_PROXY_ALLOW_PUBLIC
+      # proxy_allow_public:
+
+      # -- Extra mounts linked into the `.mounts` folder of the workspace root.
+      # Maps to: WS_SERVER_ROOT_MOUNTS
+      # root_mounts: []
+
+      # -- Name of the folder under the workspace root that holds the extra mounts.
+      # Maps to: WS_SERVER_ROOT_MOUNTS_NAME
+      # root_mounts_name:
+
+      # -- Inline PEM or `file:` path for the server certificate.
       # Maps to: WS_SERVER_SSL_CERT
       # ssl_cert:
 
       # -- Space-delimited DNS names for self-signed certificate.
       # Maps to: WS_SERVER_SSL_HOSTS
-      # ssl_hosts: []
+      # ssl_hosts:
 
-      # -- Path or inline PEM for the private key.
+      # -- Inline PEM or `file:` path for the private key.
       # Maps to: WS_SERVER_SSL_KEY
       # ssl_key:
 
@@ -326,10 +494,15 @@
       # Maps to: WS_TERMINAL_PROMPT_HIDE_USER
       # prompt_hide_user:
 
+    # uv:
+      # -- Additional global Python CLI tools installed during startup.
+      # Maps to: WS_UV_ADDITIONAL_TOOLS
+      # additional_tools: []
+
     # zsh:
       # -- Loads additional `oh-my-zsh` plugins.
       # Maps to: WS_ZSH_ADDITIONAL_PLUGINS
-      # additional_plugins:
+      # additional_plugins: []
 
       # -- Default arguments passed to `fzf` for history search.
       # Maps to: WS_ZSH_FZF_HISTORY_ARGS
@@ -365,7 +538,6 @@
 
       # -- Enables built-in `oh-my-zsh` plugins.
       # Maps to: WS_ZSH_PLUGINS
-      # plugins:
-
+      # plugins: []
 
   # @generated:end

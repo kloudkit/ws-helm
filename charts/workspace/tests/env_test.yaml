@@ -55,7 +55,7 @@ tests:
       workspace:
         config:
           docker:
-            enable_client: true
+            enable: true
     documentSelector:
       path: kind
       value: Deployment
@@ -63,8 +63,20 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: WS_DOCKER_ENABLE_CLIENT
+            name: WS_DOCKER_ENABLE
             value: "true"
+
+  - it: should reject an array on a scalar config key
+    set:
+      workspace:
+        config:
+          auth:
+            password:
+              - one
+              - two
+    asserts:
+      - failedTemplate:
+          errorPattern: "config.auth.password"
 
   - it: should join space-delimited config array
     set:

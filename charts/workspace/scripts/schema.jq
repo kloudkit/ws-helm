@@ -1,40 +1,5 @@
-# Generates values.schema.json from env.reference.yaml JSON input.
-# Expects $promoted as an --argjson binding.
+include "config";
 
-# Build config properties from envs
-def prop_schema:
-  .type as $t |
-  .description as $desc |
-  (if $t == "boolean" then "boolean"
-   elif $t == "integer" then "integer"
-   else "string" end) as $jtype |
-  # Check if field is delimited (allow array)
-  (if $jtype == "string" then
-    ((.longDescription // "") + " " + (.example // "") + " " + (.description // "")) |
-    test("space-delimited|semicolon-delimited|comma-delimited|comma-separated"; "i")
-   else false end) as $is_delimited |
-  {
-    "description": $desc,
-    "oneOf": (
-      [{ "type": $jtype },
-       { "type": "object",
-         "properties": { "valueFrom": { "type": "object" } },
-         "required": ["valueFrom"],
-         "additionalProperties": false },
-       { "type": "null" }]
-      + (if $is_delimited then [{"type": "array", "items": {"type": "string"}}] else [] end)
-    )
-  };
-
-.envs | to_entries | map(
-  .key as $group |
-  .value.properties | to_entries |
-  map(select(("\($group).\(.key)" as $fk | $promoted | index($fk) | not))) |
-  map({key: .key, value: (.value | prop_schema)}) | from_entries |
-  {($group): { "type": "object", "properties": ., "additionalProperties": false }}
-) | add // {} |
-
-# Wrap in full schema
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
@@ -143,7 +108,7 @@ def prop_schema:
               "type": ["string", "null"]
             },
             "collectors": {
-              "description": "Comma-separated list of metric collectors to enable.",
+              "description": "List of metric collectors to enable.",
               "oneOf": [
                 { "type": "string" },
                 { "type": "array", "items": { "type": "string" } },
@@ -297,11 +262,7 @@ def prop_schema:
             }
           }
         },
-        "config": {
-          "type": "object",
-          "properties": .,
-          "additionalProperties": false
-        },
+        "config": ($env[0] | config_schema),
         "sidecars": { "type": "object" },
         "initContainers": { "type": "object" },
         "nodeSelector": { "type": "object" },

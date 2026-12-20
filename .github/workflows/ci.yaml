@@ -61,13 +61,11 @@ jobs:
           helm repo add traefik https://traefik.github.io/charts --force-update
           helm dependency build charts/${{ matrix.chart }}/
 
-      - name: 📦 Install yq
+      - name: 🔄 Check generated files
         if: matrix.has_generate
-        uses: mikefarah/yq@master
-
-      - name: 🔄 Generate files
-        if: matrix.has_generate
-        run: charts/${{ matrix.chart }}/scripts/generate.sh
+        run: |
+          charts/${{ matrix.chart }}/scripts/generate.sh
+          git diff --exit-code
 
       - name: 🧪 Run tests
         if: matrix.has_tests

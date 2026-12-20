@@ -189,7 +189,7 @@
               ]
             },
             "collectors": {
-              "description": "Comma-separated list of metric collectors to enable.",
+              "description": "List of metric collectors to enable.",
               "oneOf": [
                 {
                   "type": "string"
@@ -428,6 +428,64 @@
         "config": {
           "type": "object",
           "properties": {
+            "ai": {
+              "type": "object",
+              "properties": {
+                "mcp_allow_write": {
+                  "description": "Enables the MCP tools that act on the workspace.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mcp_tools": {
+                  "description": "Space-separated list of MCP tools to serve.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
             "apt": {
               "type": "object",
               "properties": {
@@ -547,7 +605,7 @@
                     }
                   ]
                 },
-                "disable_repos": {
+                "disabled_repos": {
                   "description": "Disables specified APT repositories or all repositories.",
                   "oneOf": [
                     {
@@ -576,8 +634,60 @@
                     }
                   ]
                 },
+                "disabled_restrictions": {
+                  "description": "Disables specified APT install restrictions or all restrictions.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "restrictions_override": {
+                  "description": "Temporarily lifts all APT install restrictions for `additional_packages`.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "update_cache": {
-                  "description": "Forces `apt-get update` before any package action.",
+                  "description": "Runs `apt-get update` when a new container starts, before `WS_APT_ADDITIONAL_PACKAGES` installs.",
                   "oneOf": [
                     {
                       "type": "boolean"
@@ -605,11 +715,11 @@
             "auth": {
               "type": "object",
               "properties": {
-                "disable_sudo": {
-                  "description": "Disables password-less `sudo`.",
+                "github_token": {
+                  "description": "GitHub personal access token for the workspace and `gh`.",
                   "oneOf": [
                     {
-                      "type": "boolean"
+                      "type": "string"
                     },
                     {
                       "type": "object",
@@ -625,11 +735,213 @@
                     },
                     {
                       "type": "null"
+                    }
+                  ]
+                },
+                "mode": {
+                  "description": "Web authentication mode, either `password` or `oidc`.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oidc_allowed_emails": {
+                  "description": "Emails and `sub:` IDs allowed to sign in with OIDC.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "oidc_client_id": {
+                  "description": "OIDC client ID. Required when `WS_AUTH_MODE=oidc`.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oidc_client_secret": {
+                  "description": "OIDC client secret. Required when `WS_AUTH_MODE=oidc`.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oidc_cookie_secret": {
+                  "description": "Secret that seals the OIDC session cookie.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oidc_issuer": {
+                  "description": "OIDC issuer URL. Required when `WS_AUTH_MODE=oidc`.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oidc_redirect_url": {
+                  "description": "OIDC callback URLs, one per domain.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "oidc_scopes": {
+                  "description": "OAuth scopes requested at login.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   ]
                 },
                 "password": {
-                  "description": "Plaintext password for web login.",
+                  "description": "Password for web login, plaintext or an Argon2 hash.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -651,11 +963,57 @@
                     }
                   ]
                 },
-                "password_hashed": {
-                  "description": "Argon2 hash used for web login.",
+                "session_max_ttl": {
+                  "description": "Longest a password session lasts *(seconds)* from sign-in, however active.",
                   "oneOf": [
                     {
-                      "type": "string"
+                      "type": "integer"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "session_ttl": {
+                  "description": "Lifetime *(seconds)* of an authenticated web session.",
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sudo_disable": {
+                  "description": "Disables password-less `sudo`.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
                     },
                     {
                       "type": "object",
@@ -709,7 +1067,7 @@
                     }
                   ]
                 },
-                "additional_cert_insecure_endpoints": {
+                "additional_insecure_cert_endpoints": {
                   "description": "URLs of additional CA certificates to trust *(HTTP or insecure HTTPS)*.",
                   "oneOf": [
                     {
@@ -741,14 +1099,279 @@
               },
               "additionalProperties": false
             },
+            "claude": {
+              "type": "object",
+              "properties": {
+                "statusline_hide": {
+                  "description": "Hides the Claude Code statusline.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statusline_hide_context_bar": {
+                  "description": "Hides the context usage bar in the Claude statusline.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statusline_hide_git": {
+                  "description": "Hides git branch and status in the Claude statusline.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statusline_hide_lines_changed": {
+                  "description": "Hides lines added/removed in the Claude statusline.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statusline_hide_model": {
+                  "description": "Hides the model name in the Claude statusline.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statusline_script": {
+                  "description": "Path to the statusline script.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statusline_shell": {
+                  "description": "Shell used to execute the statusline script.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "cloudflared": {
+              "type": "object",
+              "properties": {
+                "tunnel_token": {
+                  "description": "Cloudflare tunnel connector token.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
             "docker": {
               "type": "object",
               "properties": {
-                "enable_client": {
+                "daemon_args": {
+                  "description": "Extra arguments appended to the in-container `dockerd`.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "daemon_config": {
+                  "description": "JSON object written to `/etc/docker/daemon.json` before `dockerd` starts.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "enable": {
                   "description": "Enables Docker inside the container.",
                   "oneOf": [
                     {
                       "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "memory_headroom": {
+                  "description": "Memory kept for the workspace when the container has a memory limit.",
+                  "oneOf": [
+                    {
+                      "type": "string"
                     },
                     {
                       "type": "object",
@@ -773,7 +1396,7 @@
             "editor": {
               "type": "object",
               "properties": {
-                "additional_vs_extensions": {
+                "additional_extensions": {
                   "description": "Installs these Marketplace extension IDs at startup.",
                   "oneOf": [
                     {
@@ -802,11 +1425,11 @@
                     }
                   ]
                 },
-                "additional_vs_extensions_dir": {
-                  "description": "Installs `.vsix` file found in this directory.",
+                "comments_disable_font": {
+                  "description": "Disables the custom font used for code comments.",
                   "oneOf": [
                     {
-                      "type": "string"
+                      "type": "boolean"
                     },
                     {
                       "type": "object",
@@ -825,11 +1448,57 @@
                     }
                   ]
                 },
-                "comments_disable_font": {
-                  "description": "Disables the custom font used for code comments.",
+                "file_downloads_disable": {
+                  "description": "Disables downloading files from the editor to the browser.",
                   "oneOf": [
                     {
                       "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "file_uploads_disable": {
+                  "description": "Disables uploading files from the browser into the editor.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "logout_url": {
+                  "description": "Overrides the URL the in-IDE sign-out action navigates to.",
+                  "oneOf": [
+                    {
+                      "type": "string"
                     },
                     {
                       "type": "object",
@@ -894,29 +1563,6 @@
                     }
                   ]
                 },
-                "settings_merge_file": {
-                  "description": "Path to a JSON file to deep merge into VSCode `settings.json`.",
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "valueFrom": {
-                          "type": "object"
-                        }
-                      },
-                      "required": [
-                        "valueFrom"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
                 "settings_override": {
                   "description": "JSON object to completely replace VSCode settings.json.",
                   "oneOf": [
@@ -940,8 +1586,8 @@
                     }
                   ]
                 },
-                "settings_override_file": {
-                  "description": "Path to a JSON file to completely replace VSCode `settings.json`.",
+                "trusted_domains": {
+                  "description": "Space-separated list of trusted domains that bypass link confirmation prompts.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -960,6 +1606,12 @@
                     },
                     {
                       "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   ]
                 }
@@ -969,8 +1621,8 @@
             "features": {
               "type": "object",
               "properties": {
-                "additional_features": {
-                  "description": "Installs additional feature at startup.",
+                "additional": {
+                  "description": "Installs additional features when a new container starts.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -1003,6 +1655,29 @@
                   "oneOf": [
                     {
                       "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "store_allow_fallback": {
+                  "description": "Allow upstream Debian fallback on older-drift detection.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
                     },
                     {
                       "type": "object",
@@ -1103,7 +1778,7 @@
               "type": "object",
               "properties": {
                 "preload_cache": {
-                  "description": "Restores the Helm repo cache.",
+                  "description": "Runs `helm repo update` when a new container starts.",
                   "oneOf": [
                     {
                       "type": "boolean"
@@ -1131,30 +1806,7 @@
             "logging": {
               "type": "object",
               "properties": {
-                "dir": {
-                  "description": "Base directory for all workspace logs.",
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "valueFrom": {
-                          "type": "object"
-                        }
-                      },
-                      "required": [
-                        "valueFrom"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "disable_console_output": {
+                "console_output_disable": {
                   "description": "Disable console logging.",
                   "oneOf": [
                     {
@@ -1177,8 +1829,8 @@
                     }
                   ]
                 },
-                "main_file": {
-                  "description": "Combined log file for `stdout` and `stderr`.",
+                "dir": {
+                  "description": "Base directory for all workspace logs.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -1203,16 +1855,11 @@
               },
               "additionalProperties": false
             },
-            "metrics": {
-              "type": "object",
-              "properties": {},
-              "additionalProperties": false
-            },
-            "secrets": {
+            "marketplace": {
               "type": "object",
               "properties": {
-                "master_key": {
-                  "description": "Master encryption key for secrets vault.",
+                "control_url": {
+                  "description": "URL of the gallery's extension control manifest *(`controlUrl`)*.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -1234,8 +1881,292 @@
                     }
                   ]
                 },
-                "vault": {
-                  "description": "Path to the secrets vault manifest file.",
+                "extension_url_template": {
+                  "description": "URL template for a single extension's latest metadata *(`extensionUrlTemplate`)*.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gallery": {
+                  "description": "Replaces the whole extension gallery with a JSON object *(`extensionsGallery`)*.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "item_url": {
+                  "description": "URL of the extension details page *(`itemUrl`)*.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_url_template": {
+                  "description": "URL template for an extension's web resources *(`resourceUrlTemplate`)*.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "service_url": {
+                  "description": "URL of the gallery API used to search and install extensions *(`serviceUrl`)*.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "nodejs": {
+              "type": "object",
+              "properties": {
+                "additional_versions": {
+                  "description": "Additional Node.js major versions installed during startup.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "npm": {
+              "type": "object",
+              "properties": {
+                "additional_packages": {
+                  "description": "Additional global npm packages installed during startup.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "additional_packages_allow_scripts": {
+                  "description": "Runs the install scripts of the packages listed in `WS_NPM_ADDITIONAL_PACKAGES`.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "pip": {
+              "type": "object",
+              "properties": {
+                "additional_packages": {
+                  "description": "Additional global Python packages installed during startup.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "python": {
+              "type": "object",
+              "properties": {
+                "additional_versions": {
+                  "description": "Additional Python versions installed during startup.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "seed": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "description": "Directory projected onto the filesystem at startup.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -1263,8 +2194,106 @@
             "server": {
               "type": "object",
               "properties": {
+                "host": {
+                  "description": "Address on which the web server listens.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "proxy_allow_public": {
+                  "description": "Allows forwarded ports to be shared without sign-in.",
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "root_mounts": {
+                  "description": "Extra mounts linked into the `.mounts` folder of the workspace root.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "root_mounts_name": {
+                  "description": "Name of the folder under the workspace root that holds the extra mounts.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "ssl_cert": {
-                  "description": "Path or inline PEM for the server certificate.",
+                  "description": "Inline PEM or `file:` path for the server certificate.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -1306,17 +2335,11 @@
                     },
                     {
                       "type": "null"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
                     }
                   ]
                 },
                 "ssl_key": {
-                  "description": "Path or inline PEM for the private key.",
+                  "description": "Inline PEM or `file:` path for the private key.",
                   "oneOf": [
                     {
                       "type": "string"
@@ -1514,6 +2537,41 @@
               },
               "additionalProperties": false
             },
+            "uv": {
+              "type": "object",
+              "properties": {
+                "additional_tools": {
+                  "description": "Additional global Python CLI tools installed during startup.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valueFrom": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "valueFrom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
             "zsh": {
               "type": "object",
               "properties": {
@@ -1537,6 +2595,12 @@
                     },
                     {
                       "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   ]
                 },
@@ -1744,6 +2808,12 @@
                     },
                     {
                       "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   ]
                 }
